@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المهام</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.9.4/dist/full.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+
+
+
+            --primary-color: #4f46e5;
+            --secondary-color: #10b981;
+
+            /* ألوان المشاريع - الوضع النهاري */
+            --indigo-100: #eef2ff;
+            --indigo-200: #c7d2fe;
+            --indigo-800: #3730a3;
+            --blue-100: #eff6ff;
+            --blue-200: #bfdbfe;
+            --blue-800: #1e40af;
+            --green-100: #f0fdf4;
+            --green-200: #a7f3d0;
+            --green-800: #065f46;
+            --red-100: #fef2f2;
+            --red-200: #fecaca;
+            --red-800: #991b1b;
+            --yellow-100: #fefce8;
+            --yellow-200: #fde68a;
+            --yellow-800: #92400e;
+            --purple-100: #f5f3ff;
+            --purple-200: #d8b4fe;
+            --purple-800: #6b21a8;
+            --pink-100: #fdf2f8;
+            --pink-200: #fbcfe8;
+            --pink-800: #9d174d;
+            --gray-100: #f9fafb;
+            --gray-200: #e5e7eb;
+            --gray-800: #1f2937;
+
+            .project-tab:not(.active) {
+                background-color: var(--project-light-bg);
+                border-color: var(--project-light-border);
+                color: var(--project-light-text);
+            }
+        }
+
+        body {
+            transition: all 0.3s ease;
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background-color: #f9fafb;
+            color: #1f2937;
+        }
+
+        .dark {
+            /* ألوان المشاريع - الوضع الليلي */
+            --indigo-100: #312e81;
+            --indigo-200: #3730a3;
+            --indigo-800: #a5b4fc;
+            --blue-100: #1e3a8a;
+            --blue-200: #1e40af;
+            --blue-800: #93c5fd;
+            --green-100: #064e3b;
+            --green-200: #065f46;
+            --green-800: #6ee7b7;
+            --red-100: #7f1d1d;
+            --red-200: #991b1b;
+            --red-800: #fca5a5;
+            --yellow-100: #78350f;
+            --yellow-200: #92400e;
+            --yellow-800: #fcd34d;
+            --purple-100: #581c87;
+            --purple-200: #6b21a8;
+            --purple-800: #d8b4fe;
+            --pink-100: #831843;
+            --pink-200: #9d174d;
+            --pink-800: #f9a8d4;
+            --gray-100: #374151;
+            --gray-200: #4b5567;
+            --gray-800: #d1d5db;
+
+            .dark .project-tab:not(.active) {
+                background-color: var(--project-dark-bg);
+                border-color: var(--project-dark-border);
+                color: var(--project-dark-text);
+            }
+
+        }
+
+        /* أنماط القائمة السياقية */
+        .context-menu-item {
+            @apply p-2 rounded-md transition-colors;
+        }
+
+        :root {
+            --task-card-bg: white;
+            --task-card-border: #e5e7eb;
+            --task-card-text: #1f2937;
+        }
+
+        .dark {
+            --task-card-bg: #2d3748;
+            --task-card-border: #4a5568;
+            --task-card-text: #f7fafc;
+        }
+
+        /* كروت المهام - أبيض في النهاري، داكن في الليلي */
+        .task-card {
+            background-color: white;
+            /* أبيض ثابت في النهاري */
+            border: 1px solid #e5e7eb;
+            color: #1f2937;
+        }
+
+        /* تنسيق تقويم التاريخ */
+        input[type="date"] {
+            background-color: #f9fafb !important;
+            color: #1f2937 !important;
+            border: 1px solid #e5e7eb !important;
+            padding: 0.5rem !important;
+            border-radius: 0.375rem !important;
+        }
+
+        /* للوضع الليلي */
+        .dark input[type="date"] {
+            background-color: #374151 !important;
+            color: #f3f4f6 !important;
+            border-color: #4b5563 !important;
+        }
+
+        /* تحسين مظهر السهم */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.5);
+        }
+
+        .dark input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        .dark .task-card {
+            background-color: #2d3748;
+            /* داكن في الليلي */
+            border-color: #4a5568;
+            color: #f7fafc;
+        }
+
+        .task-card {
+            transition: all 0.3s ease;
+            background-color: var(--task-card-bg) !important;
+            border: 1px solid var(--task-card-border) !important;
+            color: var(--task-card-text) !important;
+        }
+
+        /* الوضع النهاري */
+        :root {
+
+            --context-menu-bg: #f9fafb;
+            --context-menu-text: #4b5563;
+            --context-menu-border: #e5e7eb;
+            --context-menu-hover: #f3f4f6;
+            --delete-btn-text: #dc2626;
+            --delete-btn-hover: #fee2e2;
+        }
+
+        /* الوضع الليلي */
+        .dark {
+            --context-menu-bg: #1f2937;
+            --context-menu-text: #f3f4f6;
+            --context-menu-border: #374151;
+            --context-menu-hover: #374151;
+            --delete-btn-text: #f87171;
+            --delete-btn-hover: #7f1d1d;
+        }
+
+        /* تطبيق الأنماط */
+        .edit-project-btn,
+        .delete-project-btn {
+            background-color: var(--context-menu-bg) !important;
+            color: var(--context-menu-text) !important;
+            border: 1px solid var(--context-menu-border) !important;
+        }
+
+        .edit-project-btn:hover {
+            background-color: var(--context-menu-hover) !important;
+        }
+
+        .delete-project-btn {
+            color: var(--delete-btn-text) !important;
+        }
+
+        .delete-project-btn:hover {
+            background-color: var(--delete-btn-hover) !important;
+            color: white !important;
+        }
+
+        .dark body {
+            background-color: #1a202c;
+            color: #f7fafc;
+        }
+
+
+        .light-btn {
+            color: #4b5563 !important;
+            background-color: #f3f4f6 !important;
+            border-color: #e5e7eb !important;
+        }
+
+        .light-btn-primary {
+            background-color: #4f46e5 !important;
+            color: white !important;
+        }
+
+        .task-card {
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        .dark .task-card {
+            background-color: #2d3748;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            transform: scale(1.05) rotate(3deg);
+            cursor: grabbing;
+        }
+
+        .task-column.drag-over {
+            background-color: rgba(79, 70, 229, 0.1);
+            border: 2px dashed var(--primary-color);
+        }
+
+        /* إصلاح ألوان النماذج */
+        #taskModal .modal-box,
+        #projectModal .modal-box {
+            background-color: white;
+            color: #1f2937;
+        }
+
+        .dark #taskModal .modal-box,
+        .dark #projectModal .modal-box {
+            background-color: #2d3748;
+            color: #f7fafc;
+        }
+
+        .navbar {
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .navbar {
+            background-color: #2d3748;
+        }
+
+        .priority-high {
+            border-right: 4px solid #ef4444;
+        }
+
+        .priority-medium {
+            border-right: 4px solid #f59e0b;
+        }
+
+        .priority-low {
+            border-right: 4px solid #10b981;
+        }
+
+        .project-tab.active {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+            font-weight: bold;
+            border-color: var(--primary-color) !important;
+        }
+
+        /* Custom scrollbar */
+        .task-column {
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .task-column::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .task-column::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .task-column::-webkit-scrollbar-thumb {
+            background: #c7c7c7;
+            border-radius: 10px;
+        }
+
+        .dark .task-column::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+
+        .dark .task-column::-webkit-scrollbar-thumb {
+            background: #4a5568;
+        }
+
+
+        .filter-control {
+            background-color: white;
+            border-color: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .dark .filter-control {
+            background-color: #374151;
+            border-color: #4b5563;
+            color: #d1d5db;
+        }
+
+        .filter-label {
+            color: #6b7280;
+        }
+
+        .dark .filter-label {
+            color: #9ca3af;
+        }
+
+        /* أزرار الإغلاق */
+        .close-btn {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+        }
+
+        .dark .close-btn {
+            background-color: #374151;
+            color: #d1d5db;
+            border-color: #4b5563;
+        }
+
+        /* أزرار الإضافة */
+        .add-btn {
+            background-color: var(--primary-color);
+            color: white;
+            transition: all 0.2s;
+        }
+
+        /* تنسيقات Toast المركزية */
+        #toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            width: auto;
+            max-width: 90%;
+        }
+
+        #toast .alert {
+            display: inline-flex;
+            align-items: center;
+            text-align: center;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 300px;
+        }
+
+        #toast.hidden {
+            display: none;
+        }
+
+        .add-btn:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        .task-card {
+            transition: all 0.3s ease;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            color: #1f2937;
+        }
+
+        .dark .task-card {
+            background-color: #2d3748;
+            border-color: #4a5568;
+            color: #f7fafc;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+        }
+
+        .dark .task-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+
+
+        #taskModal .modal-box input,
+        #taskModal .modal-box select,
+        #taskModal .modal-box textarea,
+        #projectModal .modal-box input,
+        #projectModal .modal-box select,
+        #projectModal .modal-box textarea {
+            background-color: #f9fafb !important;
+            border-color: #e5e7eb !important;
+            color: #1f2937 !important;
+        }
+
+        #taskModal .modal-box .label-text,
+        #projectModal .modal-box .label-text {
+            color: #4b5563 !important;
+        }
+
+        #taskModal .modal-box .btn-ghost,
+        #projectModal .modal-box .btn-ghost {
+            color: #4b5563 !important;
+        }
+
+
+        .color-option {
+            border-color: transparent !important;
+        }
+
+        .color-option[data-color="indigo"] {
+            background-color: #6366f1 !important;
+        }
+
+        .color-option[data-color="blue"] {
+            background-color: #3b82f6 !important;
+        }
+
+        .color-option[data-color="green"] {
+            background-color: #10b981 !important;
+        }
+
+        .color-option[data-color="red"] {
+            background-color: #ef4444 !important;
+        }
+
+        .color-option[data-color="yellow"] {
+            background-color: #f59e0b !important;
+        }
+
+        .color-option[data-color="purple"] {
+            background-color: #8b5cf6 !important;
+        }
+
+        .color-option[data-color="pink"] {
+            background-color: #ec4899 !important;
+        }
+
+        .color-option[data-color="gray"] {
+            background-color: #6b7280 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- شريط التنقل -->
+    <div class="navbar">
+        <div class="flex-1">
+            <a class="btn btn-ghost normal-case text-xl text-indigo-600 dark:text-indigo-400" href="#">
+                <i class="fas fa-tasks ml-2"></i>
+                TidyMind
+            </a>
+        </div>
+        <div class="flex-none flex items-center gap-4">
+            <label class="swap swap-rotate btn btn-ghost btn-circle" title="تبديل الوضع">
+                <input type="checkbox" id="themeToggle" />
+                <i class="fas fa-sun swap-on fill-current h-5 w-5"></i>
+                <i class="fas fa-moon swap-off fill-current h-5 w-5"></i>
+            </label>
+            <div class="dropdown dropdown-end">
+                <div class="avatar">
+                    <div
+                        class="w-10 h-10 rounded-full overflow-hidden ring ring-primary ring-offset-base-100 ring-offset-2 mt-0">
+                        <img src="assets/images/Logo TinyMind.png" alt="شعار الموقع"
+                            class="w-full h-full object-cover" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container mx-auto px-4 py-8">
+
+        <!-- شريط المشاريع -->
+        <div class="mb-8 bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+            <h2 class="text-xl font-bold mb-4 dark:text-gray-200">المشاريع</h2>
+            <div class="flex items-center gap-2 flex-wrap" id="projectsBar">
+                <!-- سيتم إضافة المشاريع هنا -->
+            </div>
+            <div class="mt-4">
+                <button class="btn btn-sm btn-outline btn-primary dark:border-gray-600 dark:text-gray-200"
+                    id="addProjectBtn">
+                    <i class="fas fa-plus"></i> إضافة مشروع جديد
+                </button>
+            </div>
+        </div>
+
+        <!-- إحصائيات سريعة -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="stats shadow bg-white dark:bg-gray-800">
+                <div class="stat">
+                    <div class="stat-title dark:text-gray-300">المهام الكلية</div>
+                    <div class="stat-value text-indigo-600 dark:text-indigo-400" id="totalTasks">0</div>
+                </div>
+            </div>
+
+            <div class="stats shadow bg-white dark:bg-gray-800">
+                <div class="stat">
+                    <div class="stat-title dark:text-gray-300">لم تبدأ بعد</div>
+                    <div class="stat-value text-orange-600 dark:text-orange-400" id="pendingTasks">0</div>
+                </div>
+            </div>
+
+            <div class="stats shadow bg-white dark:bg-gray-800">
+                <div class="stat">
+                    <div class="stat-title dark:text-gray-300">قيد التنفيذ</div>
+                    <div class="stat-value text-blue-600 dark:text-blue-400" id="inProgressTasks">0</div>
+                </div>
+            </div>
+
+            <div class="stats shadow bg-white dark:bg-gray-800">
+                <div class="stat">
+                    <div class="stat-title dark:text-gray-300">المكتملة</div>
+                    <div class="stat-value text-green-600 dark:text-green-400" id="completedTasks">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- فلترة وبحث المهام -->
+        <!-- الجزء المعدل -->
+        <div
+            class="flex flex-wrap justify-between items-center mb-6 bg-white dark:bg-gray-800 p-4 rounded-lg shadow gap-4">
+            <div class="flex items-center gap-4 flex-wrap">
+                <div class="flex items-center">
+                    <span class="filter-label ml-2">فلترة حسب الحالة:</span>
+                    <select id="filterStatus" class="filter-control select select-bordered select-sm">
+                        <option value="all">الكل</option>
+                        <option value="pending">لم تبدأ بعد</option>
+                        <option value="in-progress">قيد التنفيذ</option>
+                        <option value="completed">مكتملة</option>
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <span class="filter-label ml-2">فلترة حسب الأولوية:</span>
+                    <select id="filterPriority" class="filter-control select select-bordered select-sm">
+                        <option value="all">الكل</option>
+                        <option value="high">عالي</option>
+                        <option value="medium">متوسط</option>
+                        <option value="low">منخفض</option>
+                    </select>
+                </div>
+            </div>
+            <div class="relative flex-grow max-w-xs">
+                <input type="text" id="taskSearch" placeholder="ابحث عن مهمة..."
+                    class="filter-control input input-bordered w-full input-sm">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+        </div>
+
+
+        <!-- قائمة المهام -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="taskBoard">
+            <!-- عمود المهام المعلقة -->
+            <div class="bg-gray-100 dark:bg-gray-800/50 rounded-xl p-4 flex flex-col" data-status="pending">
+                <h2 class="font-bold text-lg mb-4 text-gray-700 dark:text-gray-200 flex items-center gap-2">
+                    <i class="fas fa-hourglass-start text-orange-500"></i> لم تبدأ بعد
+                    <span class="badge badge-outline badge-sm ml-auto dark:border-gray-600" id="pending-count">0</span>
+                </h2>
+                <div class="task-column space-y-4 min-h-[200px] flex-grow" id="tasks-pending"></div>
+                <button class="add-task-btn btn btn-primary w-full mt-4 gap-2 dark:border-gray-600"
+                    data-status="pending">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة مهمة جديدة</span>
+                </button>
+            </div>
+
+            <!-- عمود المهام قيد التنفيذ -->
+            <div class="bg-gray-100 dark:bg-gray-800/50 rounded-xl p-4 flex flex-col" data-status="in-progress">
+                <h2 class="font-bold text-lg mb-4 text-gray-700 dark:text-gray-200 flex items-center gap-2">
+                    <i class="fas fa-cogs text-blue-500"></i> قيد التنفيذ
+                    <span class="badge badge-outline badge-sm ml-auto dark:border-gray-600"
+                        id="in-progress-count">0</span>
+                </h2>
+                <div class="task-column space-y-4 min-h-[200px] flex-grow" id="tasks-in-progress"></div>
+                <button class="add-task-btn btn btn-primary w-full mt-4 gap-2 dark:border-gray-600"
+                    data-status="in-progress">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة مهمة جديدة</span>
+                </button>
+            </div>
+
+            <!-- عمود المهام المكتملة -->
+            <div class="bg-gray-100 dark:bg-gray-800/50 rounded-xl p-4 flex flex-col" data-status="completed">
+                <h2 class="font-bold text-lg mb-4 text-gray-700 dark:text-gray-200 flex items-center gap-2">
+                    <i class="fas fa-check-circle text-green-500"></i> مكتملة
+                    <span class="badge badge-outline badge-sm ml-auto dark:border-gray-600"
+                        id="completed-count">0</span>
+                </h2>
+                <div class="task-column space-y-4 min-h-[200px] flex-grow" id="tasks-completed"></div>
+                <button class="add-task-btn btn btn-primary w-full mt-4 gap-2 dark:border-gray-600"
+                    data-status="completed">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة مهمة جديدة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج إضافة/تعديل مهمة -->
+    <div class="modal" id="taskModal">
+        <div class="modal-box w-11/12 max-w-3xl">
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <h3 class="font-bold text-lg text-indigo-600 mb-4" id="modalTitle">إضافة مهمة جديدة</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="label">
+                            <span class="label-text">عنوان المهمة</span>
+                        </label>
+                        <input type="text" id="taskTitle" placeholder="أدخل عنوان المهمة"
+                            class="input input-bordered w-full" required>
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">وصف المهمة</span>
+                        </label>
+                        <textarea id="taskDescription" rows="3" class="textarea textarea-bordered w-full"
+                            placeholder="أدخل وصف المهمة"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="label">
+                                <span class="label-text">تاريخ الاستحقاق</span>
+                            </label>
+                            <input type="date" id="taskDueDate" class="input input-bordered w-full dark:bg-gray-700">
+                        </div>
+                        </script>
+
+
+                        <div>
+                            <label class="label">
+                                <span class="label-text">الأولوية</span>
+                            </label>
+                            <select id="taskPriority" class="select select-bordered w-full">
+                                <option value="low">منخفض</option>
+                                <option value="medium" selected>متوسط</option>
+                                <option value="high">عالي</option>
+                            </select>
+                        </div>
+
+                        <div id="taskStatusContainer">
+                            <label class="label">
+                                <span class="label-text">الحالة</span>
+                            </label>
+                            <select id="taskStatus" class="select select-bordered w-full">
+                                <option value="pending">لم تبدأ بعد</option>
+                                <option value="in-progress">قيد التنفيذ</option>
+                                <option value="completed">مكتملة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between mt-6">
+                        <label class="label cursor-pointer space-x-3">
+                            <span class="label-text">تمييز كمهمة مهمة</span>
+                            <input type="checkbox" id="taskImportant" class="toggle toggle-primary">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-action">
+                    <button type="button" class="btn btn-ghost" id="closeModal">إغلاق</button>
+                    <button type="submit" class="btn btn-primary">حفظ المهمة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نموذج إضافة مشروع -->
+    <div class="modal" id="projectModal">
+        <div class="modal-box w-11/12 max-w-2xl">
+            <form id="projectForm">
+                <input type="hidden" id="projectId">
+                <h3 class="font-bold text-lg text-indigo-600 mb-4" id="projectModalTitle">إضافة مشروع جديد</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="label">
+                            <span class="label-text">اسم المشروع</span>
+                        </label>
+                        <input type="text" id="projectName" placeholder="أدخل اسم المشروع"
+                            class="input input-bordered w-full" required>
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">وصف المشروع</span>
+                        </label>
+                        <textarea id="projectDescription" rows="3" class="textarea textarea-bordered w-full"
+                            placeholder="أدخل وصف المشروع"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">لون المشروع</span>
+                        </label>
+                        <div class="flex gap-2 flex-wrap" id="colorPalette">
+                            <div class="w-8 h-8 rounded-full bg-indigo-500 cursor-pointer border-2 color-option"
+                                data-color="indigo"></div>
+                            <div class="w-8 h-8 rounded-full bg-blue-500 cursor-pointer border-2 color-option"
+                                data-color="blue"></div>
+                            <div class="w-8 h-8 rounded-full bg-green-500 cursor-pointer border-2 color-option"
+                                data-color="green"></div>
+                            <div class="w-8 h-8 rounded-full bg-red-500 cursor-pointer border-2 color-option"
+                                data-color="red"></div>
+                            <div class="w-8 h-8 rounded-full bg-yellow-500 cursor-pointer border-2 color-option"
+                                data-color="yellow"></div>
+                            <div class="w-8 h-8 rounded-full bg-purple-500 cursor-pointer border-2 color-option"
+                                data-color="purple"></div>
+                            <div class="w-8 h-8 rounded-full bg-pink-500 cursor-pointer border-2 color-option"
+                                data-color="pink"></div>
+                            <div class="w-8 h-8 rounded-full bg-gray-500 cursor-pointer border-2 color-option"
+                                data-color="gray"></div>
+                        </div>
+                        <input type="hidden" id="projectColor" value="indigo">
+                    </div>
+                </div>
+
+                <div class="modal-action">
+                    <button type="button" class="btn btn-ghost" id="closeProjectModal">إغلاق</button>
+                    <button type="submit" class="btn btn-primary">حفظ المشروع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast للإشعارات -->
+
+    <div class="toast hidden" id="toast">
+        <div class="alert flex justify-center" id="toastAlert">
+            <!-- Content will be generated by JS -->
+        </div>
+    </div>
+
+    <script>
+        // بيانات المشاريع والمهام
+        let projects = JSON.parse(localStorage.getItem('projects')) || [];
+
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentProject = localStorage.getItem('currentProject') || 'default';
+
+        // عناصر DOM
+        const projectsBar = document.getElementById('projectsBar');
+        const addProjectBtn = document.getElementById('addProjectBtn');
+        const projectModal = document.getElementById('projectModal');
+        const projectForm = document.getElementById('projectForm');
+        const closeProjectModal = document.getElementById('closeProjectModal');
+        const projectIdInput = document.getElementById('projectId');
+        const projectNameInput = document.getElementById('projectName');
+        const projectDescriptionInput = document.getElementById('projectDescription');
+        const projectColorInput = document.getElementById('projectColor');
+        const colorOptions = document.querySelectorAll('.color-option');
+
+        const tasksPending = document.getElementById('tasks-pending');
+        const tasksInProgress = document.getElementById('tasks-in-progress');
+        const tasksCompleted = document.getElementById('tasks-completed');
+        const pendingCount = document.getElementById('pending-count');
+        const inProgressCount = document.getElementById('in-progress-count');
+        const completedCount = document.getElementById('completed-count');
+
+        const totalTasksElement = document.getElementById('totalTasks');
+        const completedTasksElement = document.getElementById('completedTasks');
+        const pendingTasksElement = document.getElementById('pendingTasks');
+        const inProgressTasksElement = document.getElementById('inProgressTasks');
+        const filterStatus = document.getElementById('filterStatus');
+        const filterPriority = document.getElementById('filterPriority');
+        const taskSearch = document.getElementById('taskSearch');
+        const taskModal = document.getElementById('taskModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const taskForm = document.getElementById('taskForm');
+        const taskIdInput = document.getElementById('taskId');
+        const closeModal = document.getElementById('closeModal');
+        const toast = document.getElementById('toast');
+        const toastAlert = document.getElementById('toastAlert');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // تحميل البيانات عند بدء التشغيل
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProjects();
+            renderTasks();
+            updateStats();
+
+            // تحقق من وضع الثيم المحفوظ
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeToggle.checked = true;
+            }
+
+            // إعداد السحب والإفلات
+            setupDragAndDrop();
+
+            // فحص التذكيرات عند تحميل الصفحة
+            checkReminders();
+        });
+
+        // عرض المشاريع
+        function renderProjects() {
+            projectsBar.innerHTML = '';
+
+            projects.forEach(project => {
+                const projectContainer = document.createElement('div');
+                projectContainer.className = 'dropdown dropdown-hover dropdown-end';
+
+                const projectTab = document.createElement('div');
+                projectTab.tabIndex = 0;
+                projectTab.className = `btn btn-sm project-tab flex-nowrap justify-between ${project.id === currentProject ? 'active' : ''}`;
+                projectTab.style.backgroundColor = project.id === currentProject ? '' : `var(--${project.color}-100)`;
+                projectTab.style.borderColor = `var(--${project.color}-200)`;
+                projectTab.style.color = project.id === currentProject ? '' : `var(--${project.color}-800)`;
+
+                const projectContent = document.createElement('span');
+                projectContent.className = 'flex-grow text-right cursor-pointer';
+                projectContent.innerHTML = `
+                    <i class="fas fa-project-diagram ml-1"></i>
+                    <span>${project.name}</span>
+                    <span class="badge badge-sm mr-2">${tasks.filter(t => t.project === project.id).length}</span>
+                `;
+                projectContent.addEventListener('click', () => {
+                    currentProject = project.id;
+                    localStorage.setItem('currentProject', currentProject);
+                    renderProjects();
+                    renderTasks();
+                    updateStats();
+                });
+
+                projectTab.appendChild(projectContent);
+                projectContainer.appendChild(projectTab);
+
+                if (project.id !== 'default') {
+                    const dropdownMenu = document.createElement('ul');
+                    dropdownMenu.tabIndex = 0;
+                    dropdownMenu.className = 'dropdown-content z-[50] menu p-2   rounded-box w-32 ';
+                    dropdownMenu.innerHTML = `
+<div class="dropdown-content bg-white dark:bg-gray-800  rounded-box"> 
+  <ul class="p-2">
+    <li>
+      <a class="edit-project-btn text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-btn" data-id="${project.id}">
+        <i class="fas fa-pen mr-2"></i>تعديل
+      </a>
+    </li>
+    <li>
+      <a class="delete-project-btn text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-btn" data-id="${project.id}">
+        <i class="fas fa-trash mr-2"></i>حذف
+      </a>
+    </li>
+  </ul>
+</div>
+     `;
+                    projectContainer.appendChild(dropdownMenu);
+                }
+
+                projectsBar.appendChild(projectContainer);
+            });
+        }
+
+        // عرض المهام
+        function renderTasks() {
+            // مسح الأعمدة الحالية
+            tasksPending.innerHTML = '';
+            tasksInProgress.innerHTML = '';
+            tasksCompleted.innerHTML = '';
+
+            // تصفية المهام حسب المشروع الحالي
+            const projectTasks = tasks.filter(task => task.project === currentProject);
+
+            // عدادات المهام - يتم حسابها دائماً من إجمالي مهام المشروع
+            const pendingTasksCount = projectTasks.filter(task => task.status === 'pending').length;
+            const inProgressTasksCount = projectTasks.filter(task => task.status === 'in-progress').length;
+            const completedTasksCount = projectTasks.filter(task => task.status === 'completed').length;
+
+            pendingCount.textContent = pendingTasksCount;
+            inProgressCount.textContent = inProgressTasksCount;
+            completedCount.textContent = completedTasksCount;
+
+            // إذا لم يكن هناك مهام بالفعل في هذا المشروع، عرض رسالة والخروج
+            if (projectTasks.length === 0) {
+                const noTasksMsg = document.createElement('div');
+                noTasksMsg.className = 'text-center py-10 text-gray-500 dark:text-gray-400';
+                noTasksMsg.textContent = 'لا توجد مهام في هذا المشروع بعد';
+                // نضع الرسالة في العمود الأول كعنصر نائب
+                tasksPending.appendChild(noTasksMsg);
+                return; // لا حاجة لإكمال باقي الدالة
+            }
+
+            // تطبيق الفلترة على مهام المشروع
+            let filteredTasks = [...projectTasks];
+            const statusFilter = filterStatus.value;
+            const priorityFilter = filterPriority.value;
+            const searchTerm = taskSearch.value.toLowerCase();
+
+            if (statusFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.status === statusFilter);
+            }
+            if (priorityFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.priority === priorityFilter);
+            }
+            if (searchTerm) {
+                filteredTasks = filteredTasks.filter(task =>
+                    task.title.toLowerCase().includes(searchTerm) ||
+                    (task.description && task.description.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            // عرض المهام المفلترة في أعمدةها المناسبة
+            filteredTasks.forEach(task => {
+                const taskCard = createTaskCard(task);
+
+                switch (task.status) {
+                    case 'pending':
+                        tasksPending.appendChild(taskCard);
+                        break;
+                    case 'in-progress':
+                        tasksInProgress.appendChild(taskCard);
+                        break;
+                    case 'completed':
+                        tasksCompleted.appendChild(taskCard);
+                        break;
+                }
+            });
+        }
+
+        // إنشاء بطاقة مهمة
+        function createTaskCard(task) {
+            const taskCard = document.createElement('div');
+            taskCard.className = `task-card bg-white rounded-lg shadow-md dark:bg-gray-800 overflow-hidden relative ${task.priority}-priority`;
+            taskCard.draggable = true;
+            taskCard.dataset.id = task.id;
+
+            // حساب الأيام المتبقية
+            let daysLeft = '';
+            if (task.dueDate) {
+                const dueDate = new Date(task.dueDate);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const diffTime = dueDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays === 0) {
+                    daysLeft = 'اليوم هو آخر موعد';
+                } else if (diffDays < 0) {
+                    daysLeft = `متأخرة ${Math.abs(diffDays)} يوم`;
+                } else {
+                    daysLeft = `${diffDays} يوم متبقي`;
+                }
+            }
+
+            taskCard.innerHTML = `
+                <div class="p-5 flex flex-col h-full">
+                    <div class="flex justify-between items-start gap-2 mb-3">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-2 line-clamp-1" title="${task.title}">${task.title}</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-2" title="${task.description || 'لا يوجد وصف'}">${task.description || 'لا يوجد وصف'}</p>
+                            ${task.dueDate ? `
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="far fa-calendar-alt text-sm text-gray-500 dark:text-gray-400"></i>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${new Date(task.dueDate).toLocaleDateString('ar-EG')}</span>
+                                <span class="text-xs ${getDaysLeftClass(task.dueDate)} ml-auto">${daysLeft}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 mb-4 dark:bg-gray-700">
+                                <div class="bg-gradient-to-r from-indigo-500 to-purple-600 h-1.5 rounded-full" style="width: ${getProgress(task)}%"></div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="badge ${getPriorityBadgeClass(task.priority)} text-white text-xs flex items-center gap-1">
+                                <i class="fas ${task.priority === 'high' ? 'fa-exclamation-circle' : task.priority === 'medium' ? 'fa-arrow-up' : 'fa-arrow-down'}"></i>
+                                ${getPriorityText(task.priority)}
+                            </span>
+                            ${task.important ? `<span class="badge badge-error text-white text-xs"><i class="fas fa-star mr-1"></i>مهمة</span>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-auto flex justify-end gap-2">
+                        <button class="btn btn-circle btn-sm btn-ghost hover:btn-success toggle-status" data-id="${task.id}" data-tip="${task.status === 'completed' ? 'إلغاء الإكمال' : 'تمت المهمة'}">
+                            <i class="${task.status === 'completed' ? 'fas fa-undo' : 'fas fa-check'} text-green-600"></i>
+                        </button>
+                        <button class="btn btn-circle btn-sm btn-ghost hover:btn-info edit-task" data-id="${task.id}" data-tip="تعديل">
+                            <i class="fas fa-pen text-blue-500"></i>
+                        </button>
+                        <button class="btn btn-circle btn-sm btn-ghost hover:btn-error delete-task" data-id="${task.id}" data-tip="حذف">
+                            <i class="fas fa-trash text-red-500"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // إضافة مستمعي الأحداث
+            taskCard.querySelector('.edit-task').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEditTaskModal(task.id);
+            });
+
+            taskCard.querySelector('.delete-task').addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteTask(task.id);
+            });
+
+            taskCard.querySelector('.toggle-status').addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleTaskStatus(task.id);
+            });
+
+            return taskCard;
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            const projectTasks = tasks.filter(t => t.project === currentProject);
+            const totalTasks = projectTasks.length;
+            const completedTasks = projectTasks.filter(task => task.status === 'completed').length;
+            const inProgressTasks = projectTasks.filter(task => task.status === 'in-progress').length;
+            const pendingTasks = totalTasks - completedTasks - inProgressTasks;
+
+            totalTasksElement.textContent = totalTasks;
+            completedTasksElement.textContent = completedTasks;
+            pendingTasksElement.textContent = pendingTasks;
+            inProgressTasksElement.textContent = inProgressTasks;
+        }
+
+        // فتح نموذج إضافة مشروع
+        addProjectBtn.addEventListener('click', () => {
+            projectForm.reset();
+            projectIdInput.value = '';
+            const defaultColor = 'indigo';
+            projectColorInput.value = defaultColor;
+
+            colorOptions.forEach(option => {
+                option.style.borderColor = 'transparent';
+                if (option.dataset.color === defaultColor) {
+                    option.style.borderColor = '#1e293b'; // لون حد داكن
+                }
+            });
+
+            document.getElementById('projectModalTitle').textContent = 'إضافة مشروع جديد';
+            projectModal.classList.add('modal-open');
+        });
+
+        // اختيار لون المشروع
+        colorOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const selectedColor = option.dataset.color;
+                projectColorInput.value = selectedColor;
+
+                // Update UI
+                colorOptions.forEach(opt => {
+                    opt.style.borderColor = 'transparent';
+                });
+                option.style.borderColor = '#1e293b'; // لون حد داكن
+            });
+        });
+
+        // حفظ المشروع
+        projectForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const projectId = projectIdInput.value;
+            const projectName = projectNameInput.value.trim();
+            const projectDescription = projectDescriptionInput.value.trim();
+            const projectColor = projectColorInput.value;
+
+            if (projectId) {
+                // تعديل المشروع
+                const projectIndex = projects.findIndex(p => p.id === projectId);
+                if (projectIndex !== -1) {
+                    projects[projectIndex] = {
+                        ...projects[projectIndex],
+                        name: projectName,
+                        description: projectDescription,
+                        color: projectColor,
+                        updatedAt: new Date().toISOString()
+                    };
+
+                    showToast('تم تحديث المشروع بنجاح', 'success');
+                }
+            } else {
+                // إضافة مشروع جديد
+                const newProject = {
+                    id: Date.now().toString(),
+                    name: projectName,
+                    description: projectDescription,
+                    color: projectColor,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                projects.push(newProject);
+                showToast('تم إضافة المشروع بنجاح', 'success');
+            }
+
+            saveData();
+            renderProjects();
+            projectModal.classList.remove('modal-open');
+        });
+
+        // فتح نموذج تعديل مشروع
+        function openEditProjectModal(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            // Populate the modal
+            projectIdInput.value = project.id;
+            projectNameInput.value = project.name;
+            projectDescriptionInput.value = project.description || '';
+            projectColorInput.value = project.color;
+
+            // Update color picker UI - استخدام اللون الداكن للحدود
+            colorOptions.forEach(opt => {
+                opt.style.borderColor = opt.dataset.color === project.color ? '#1e293b' : 'transparent';
+            });
+
+            document.getElementById('projectModalTitle').textContent = 'تعديل المشروع';
+            projectModal.classList.add('modal-open');
+        }
+
+        // فتح نموذج إضافة مهمة
+        function openAddTaskModal(defaultStatus = 'pending') {
+            taskForm.reset();
+            taskIdInput.value = '';
+            modalTitle.textContent = 'إضافة مهمة جديدة';
+            // تعيين الحالة الافتراضية بناءً على العمود الذي تم النقر عليه
+            document.getElementById('taskStatus').value = defaultStatus;
+            document.getElementById('taskStatusContainer').style.display = 'none';
+            taskModal.classList.add('modal-open');
+        }
+
+        // فتح نموذج تعديل مهمة
+        function openEditTaskModal(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            taskIdInput.value = task.id;
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDescription').value = task.description || '';
+            document.getElementById('taskDueDate').value = task.dueDate || '';
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskStatus').value = task.status;
+            document.getElementById('taskImportant').checked = task.important;
+
+            document.getElementById('taskStatusContainer').style.display = 'block';
+            modalTitle.textContent = 'تعديل المهمة';
+            taskModal.classList.add('modal-open');
+        }
+
+        // حفظ المهمة (إضافة/تعديل)
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const taskId = taskIdInput.value;
+            const taskTitle = document.getElementById('taskTitle').value.trim();
+            const taskDescription = document.getElementById('taskDescription').value.trim();
+            const taskDueDate = document.getElementById('taskDueDate').value;
+            const taskPriority = document.getElementById('taskPriority').value;
+            const taskStatus = document.getElementById('taskStatus').value;
+            const taskImportant = document.getElementById('taskImportant').checked;
+
+            if (taskId) {
+                // تعديل المهمة
+                const taskIndex = tasks.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1) {
+                    const oldDueDate = tasks[taskIndex].dueDate;
+                    const oldStatus = tasks[taskIndex].status;
+                    tasks[taskIndex] = {
+                        ...tasks[taskIndex],
+                        title: taskTitle,
+                        description: taskDescription,
+                        dueDate: taskDueDate,
+                        priority: taskPriority,
+                        status: taskStatus,
+                        important: taskImportant,
+                        updatedAt: new Date().toISOString()
+                    };
+
+                    // إعادة تعيين حالة التذكير إذا تغير تاريخ الاستحقاق
+                    if (oldDueDate !== taskDueDate) {
+                        tasks[taskIndex].reminderSent = false;
+                    }
+
+                    if (taskStatus === 'completed' && oldStatus !== 'completed') {
+                        showPraiseToast();
+                    } else {
+                        showToast('تم تحديث المهمة بنجاح', 'success');
+                    }
+                }
+            } else {
+                // إضافة مهمة جديدة
+                const newTask = {
+                    id: Date.now().toString(),
+                    title: taskTitle,
+                    description: taskDescription,
+                    dueDate: taskDueDate,
+                    priority: taskPriority,
+                    status: taskStatus,
+                    important: taskImportant,
+                    project: currentProject,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    reminderSent: false
+                };
+
+                tasks.unshift(newTask);
+                if (taskStatus === 'completed') {
+                    showPraiseToast();
+                } else {
+                    showToast('تم إضافة المهمة بنجاح', 'success');
+                }
+            }
+
+            saveData();
+            renderTasks();
+            updateStats();
+            taskModal.classList.remove('modal-open');
+        });
+
+        // تغيير حالة المهمة
+        function toggleTaskStatus(taskId) {
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            if (taskIndex === -1) return;
+
+            const currentStatus = tasks[taskIndex].status;
+            let newStatus = 'pending';
+
+            if (currentStatus === 'pending') {
+                newStatus = 'in-progress';
+            } else if (currentStatus === 'in-progress') {
+                newStatus = 'completed';
+            }
+
+            tasks[taskIndex].status = newStatus;
+            tasks[taskIndex].updatedAt = new Date().toISOString();
+
+            saveData();
+            renderTasks();
+            updateStats();
+
+            if (newStatus === 'completed') {
+                showPraiseToast();
+            } else {
+                showToast(`تم تغيير حالة المهمة إلى ${getStatusText(newStatus)}`, 'info');
+            }
+        }
+
+        // حذف المهمة
+        function deleteTask(taskId) {
+            if (confirm('هل أنت متأكد من حذف هذه المهمة؟')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                saveData();
+                renderTasks();
+                updateStats();
+                showToast('تم حذف المهمة.', 'warning');
+            }
+        }
+
+        // حذف المشروع
+        function deleteProject(projectId) {
+            if (projectId === 'default') {
+                showToast('لا يمكن حذف المشروع الافتراضي.', 'error');
+                return;
+            }
+
+            if (confirm(`هل أنت متأكد من حذف هذا المشروع؟ سيتم حذف جميع المهام المرتبطة به بشكل دائم.`)) {
+                projects = projects.filter(p => p.id !== projectId);
+                tasks = tasks.filter(t => t.project !== projectId);
+
+                if (currentProject === projectId) {
+                    currentProject = 'default';
+                    localStorage.setItem('currentProject', currentProject);
+                }
+
+                saveData();
+                renderProjects();
+                renderTasks();
+                updateStats();
+                showToast('تم حذف المشروع بنجاح.', 'success');
+            }
+        }
+
+        // حفظ البيانات في localStorage
+        function saveData() {
+            localStorage.setItem('projects', JSON.stringify(projects));
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // فحص التذكيرات للمهام القادمة
+        function checkReminders() {
+            const now = new Date();
+            let remindersSent = false;
+
+            tasks.forEach((task, index) => {
+                // التحقق فقط من المهام التي لم تكتمل، ولها تاريخ استحقاق، ولم يتم إرسال تذكير لها من قبل
+                if (task.dueDate && task.status !== 'completed' && !task.reminderSent) {
+                    const dueDate = new Date(task.dueDate);
+                    const diffTime = dueDate.getTime() - now.getTime();
+                    const diffHours = diffTime / (1000 * 60 * 60);
+
+                    // إرسال تذكير إذا كانت المهمة مستحقة خلال الـ 24 ساعة القادمة
+                    if (diffHours > 0 && diffHours <= 24) {
+                        // استخدام setTimeout لتأخير الإشعارات قليلاً ومنع تداخلها
+                        setTimeout(() => {
+                            const toastMessage = `
+                                <div class="flex flex-col items-start gap-1">
+                                    <span class="font-bold text-lg">🚨 اقترب موعد التسليم!</span>
+                                    <span>مهمة "<strong>${task.title}</strong>" مستحقة خلال 24 ساعة.</span>
+                                </div>
+                            `;
+                            showToast(toastMessage, 'warning', 6000);
+                        }, index * 200); // تأخير بسيط متزايد
+                        task.reminderSent = true; // وضع علامة أنه تم إرسال التذكير
+                        remindersSent = true;
+                    }
+                }
+            });
+
+            // حفظ البيانات فقط إذا تم تحديث أي تذكير
+            if (remindersSent) {
+                saveData();
+            }
+        }
+
+        // إعداد نظام السحب والإفلات
+        function setupDragAndDrop() {
+            const taskColumns = document.querySelectorAll('.task-column');
+
+            // جعل العناصر قابلة للسحب
+            document.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('task-card')) {
+                    e.target.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', e.target.dataset.id);
+                }
+            });
+
+            document.addEventListener('dragend', (e) => {
+                if (e.target.classList.contains('task-card')) {
+                    e.target.classList.remove('dragging');
+                }
+            });
+
+            // جعل الأعمدة قابلة لاستقبال العناصر المسحوبة
+            taskColumns.forEach(column => {
+                column.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    column.classList.add('drag-over');
+
+                    // تحديد موقع الإفلات
+                    const afterElement = getDragAfterElement(column, e.clientY);
+                    const draggingCard = document.querySelector('.dragging');
+
+                    if (afterElement == null) {
+                        column.appendChild(draggingCard);
+                    } else {
+                        column.insertBefore(draggingCard, afterElement);
+                    }
+                });
+
+                column.addEventListener('dragleave', () => {
+                    column.classList.remove('drag-over');
+                });
+
+                column.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    column.classList.remove('drag-over');
+
+                    const taskId = e.dataTransfer.getData('text/plain');
+                    const taskCard = document.querySelector(`.task-card[data-id="${taskId}"]`);
+                    const newStatus = column.parentElement.dataset.status;
+
+                    if (taskCard) {
+                        // تحديث حالة المهمة
+                        const taskIndex = tasks.findIndex(t => t.id === taskId);
+                        if (taskIndex !== -1) {
+                            const oldStatus = tasks[taskIndex].status;
+                            tasks[taskIndex].status = newStatus;
+                            tasks[taskIndex].updatedAt = new Date().toISOString();
+                            saveData();
+                            updateStats();
+
+                            if (newStatus === 'completed' && oldStatus !== 'completed') {
+                                showPraiseToast();
+                            } else if (oldStatus !== newStatus) {
+                                showToast(`تم نقل المهمة إلى ${getStatusText(newStatus)}`, 'info');
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // تحديد موقع الإفلات
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.task-card:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // تصفية المهام
+        function filterTasks() {
+            renderTasks();
+        }
+
+        // عرض إشعار Toast في منتصف الشاشة
+        function showToast(message, type = 'info', duration = 4000) {
+            const icons = {
+                success: 'fa-check-circle',
+                info: 'fa-info-circle',
+                warning: 'fa-exclamation-triangle',
+                error: 'fa-times-circle'
+            };
+            const iconClass = icons[type] || icons['info'];
+
+            // تحديث HTML للإشعار
+            toastAlert.innerHTML = `
+        <div class="flex items-center justify-center gap-3">
+            <i class="fas ${iconClass} text-xl"></i>
+            <div class="text-center">${message}</div>
+        </div>
+    `;
+
+            // إظهار الإشعار
+            toast.classList.remove('hidden');
+
+            // إعادة تعيين الأنماط وإضافة النوع
+            toastAlert.className = 'alert flex justify-center';
+            toastAlert.classList.add(`alert-${type}`);
+
+            // إخفاء الإشعار بعد المدة المحددة
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, duration);
+        }
+
+        // رسائل المديح (ستظهر في المنتصف أيضاً)
+        const praiseMessages = [
+            "👌 يعطيك العافية! خلصت المهمة",
+            "👏 إنجاز ورا إنجاز، رهيب أنت",
+            "💪 شغل مرتب! وحدة منجزه",
+            "👌 أبدعت كالعادة",
+            "👏 الله عليك، كل يوم تبهرنا أكثر"
+        ];
+        function showPraiseToast() {
+            const randomMessage = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+            showToast(randomMessage, 'success');
+        }
+
+        // وظائف مساعدة
+        function getPriorityText(priority) {
+            switch (priority) {
+                case 'high': return 'عالي';
+                case 'medium': return 'متوسط';
+                case 'low': return 'منخفض';
+                default: return '';
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'pending': return 'لم تبدأ بعد';
+                case 'in-progress': return 'قيد التنفيذ';
+                case 'completed': return 'مكتملة';
+                default: return '';
+            }
+        }
+
+        function getProgress(task) {
+            if (!task.dueDate) return 0;
+            const created = new Date(task.createdAt);
+            const due = new Date(task.dueDate);
+            const now = new Date();
+            const total = due - created;
+            const elapsed = now - created;
+            return Math.min(100, Math.max(0, Math.floor((elapsed / total) * 100)));
+        }
+
+        function getDaysLeftClass(dueDate) {
+            const due = new Date(dueDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const diffTime = due - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays <= 0) {
+                return 'text-red-500';
+            } else if (diffDays <= 3) {
+                return 'text-yellow-500';
+            } else {
+                return 'text-green-500';
+            }
+        }
+
+        function getPriorityBadgeClass(priority) {
+            switch (priority) {
+                case 'high': return 'badge-error';
+                case 'medium': return 'badge-warning';
+                case 'low': return 'badge-success';
+                default: return 'badge-info';
+            }
+        }
+
+        // مستمعي الأحداث
+        document.querySelectorAll('.add-task-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const status = e.currentTarget.dataset.status;
+                openAddTaskModal(status);
+            });
+        });
+
+        // Event delegation for project actions
+        projectsBar.addEventListener('click', (e) => {
+            const target = e.target.closest('a');
+            if (!target) return;
+
+            const projectId = target.dataset.id;
+            if (target.classList.contains('edit-project-btn')) {
+                openEditProjectModal(projectId);
+            } else if (target.classList.contains('delete-project-btn')) {
+                deleteProject(projectId);
+            }
+        });
+        closeModal.addEventListener('click', () => taskModal.classList.remove('modal-open'));
+        closeProjectModal.addEventListener('click', () => projectModal.classList.remove('modal-open'));
+
+        filterStatus.addEventListener('change', filterTasks);
+        filterPriority.addEventListener('change', filterTasks);
+        taskSearch.addEventListener('input', filterTasks);
+
+        // تبديل الوضع الفاتح/الداكن
+        themeToggle.addEventListener('change', () => {
+            document.documentElement.classList.toggle('dark');
+
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+
+            // إعادة عرض المشاريع لتطبيق ألوان الثيم الجديدة
+            renderProjects();
+        });
+    </script>
+
+</body>
+
+</html>
